@@ -26,6 +26,6 @@ jobs:
           trap 'docker compose down' EXIT
           docker compose up -d --build
           addr=http://127.0.0.1:8734
-          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS -u "reader:$(cat "$PASSWORD_PATH")" "$addr/api/library" > "$RUNNER_TEMP/result.json"
+          curl --retry 8 --retry-all-errors --retry-delay 1 --max-time 4 -fsS -u "reader:$(cat "$PASSWORD_PATH")" "$addr/api/library" -o "$RUNNER_TEMP/result.json" || { docker compose logs reader; exit 1; }
           python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))[0]["title"]=="The morning ferry"' "$RUNNER_TEMP/result.json"
           test "$(curl -s -o /dev/null -w '%{http_code}' "$addr/")" = 401
