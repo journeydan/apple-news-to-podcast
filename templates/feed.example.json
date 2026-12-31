@@ -1,0 +1,14 @@
+{
+  "base": "https://example.invalid/listen/",
+  "title": "My reading queue",
+  "description": "Audio for personal listening",
+  "episodes": [
+    {
+      "id": "demo-ferry-1",
+      "title": "The morning ferry",
+      "description": "An original test passage.",
+      "audio": "sample.mp3",
+      "published_unix": 1704067200
+    }
+  ]
+}

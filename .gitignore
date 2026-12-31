@@ -1,0 +1,15 @@
+*
+!/.gitignore
+!/README.md
+!/SKILL.md
+!/scripts/
+!/scripts/narrate.py
+!/scripts/episode.py
+!/assets/
+!/assets/sample.txt
+!/templates/
+!/templates/feed.example.json
+!/tests/
+!/tests/test_episode.py
+!/references/
+!/references/operations.md
