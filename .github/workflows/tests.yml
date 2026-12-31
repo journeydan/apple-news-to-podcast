@@ -1,0 +1,18 @@
+name: Archive checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests
+      - name: Archive and verify the original sample without installed packages
+        run: |
+          revision=$(python3 -S scripts/newsarchive.py add --library "$RUNNER_TEMP/library" --metadata templates/article.example.json assets/sample.txt)
+          python3 -S scripts/newsarchive.py verify "$revision"
+          cmp assets/sample.txt "$revision/article.txt"

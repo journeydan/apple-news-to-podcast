@@ -14,3 +14,9 @@
 !/tests/test_episode.py
 !/references/
 !/references/operations.md
+!/scripts/newsarchive.py
+!/templates/article.example.json
+!/tests/test_archive.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/tests.yml
