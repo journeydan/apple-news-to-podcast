@@ -20,3 +20,17 @@
 !/.github/
 !/.github/workflows/
 !/.github/workflows/tests.yml
+!/scripts/library.html
+!/scripts/library.py
+!/scripts/capture.py
+!/scripts/listen.py
+!/scripts/editions.py
+!/references/editions.md
+!/references/listen.md
+!/references/library.md
+!/tests/test_library.py
+!/tests/test_listen.py
+!/tests/test_editions.py
+!/Dockerfile
+!/compose.yaml
+!/.dockerignore

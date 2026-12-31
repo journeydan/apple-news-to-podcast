@@ -1,0 +1,15 @@
+services:
+  reader:
+    build: .
+    user: "${READER_UID:?set READER_UID}:${READER_GID:?set READER_GID}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:8734:8734"]
+    tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777"]
+    volumes:
+      - "${BOOKS_DIR:?set BOOKS_DIR}:/library:ro"
+      - "${AUDIO_DIR:?set AUDIO_DIR}:/audio:ro"
+      - "${STATE_DIR:?set STATE_DIR}:/state:rw"
+      - "${PASSWORD_PATH:?set PASSWORD_PATH}:/run/reader-password:ro"

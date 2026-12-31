@@ -1,8 +1,16 @@
-# Apple News to Podcast · Archive first
+# Apple News to Podcast · Personal library
 
 Save a story as an offline reading edition, then listen if you like. The written archive works without Hermes, a speech model or a network connection. Apple News capture is guided on macOS; the CLI imports local files, not links. It does not access your subscription or bypass access controls.
 
 > “Archive the story open in News. Keep the captures, give me Markdown and an offline reader, and flag anything missing. No narration yet.”
+
+## Choose a workflow
+
+- **Read across devices:** [Run the private reader](references/library.md). Search your collection, resume a story, download reading copies and subscribe to screened narrations. The server defaults to loopback with authentication. Container instructions are optional.
+- **Preserve a story:** [Capture and export](references/editions.md). Keep evidence separate from the reading edition. Check the beginning, joins and end before marking it reviewed.
+- **Listen alongside the text:** [Prepare synchronized audio](references/listen.md). Speech remains a replaceable derivative. The original standalone MP3 and static feed commands below are still available; they do not generate synchronization evidence.
+
+Existing 1.1 folders require no migration. The library opens the newest revision and leaves earlier ones on disk. It never imports your entire News history, modifies a vault, or uploads stories automatically.
 
 ## Try the archive in a minute
 
