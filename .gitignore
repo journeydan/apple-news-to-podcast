@@ -1,6 +1,7 @@
 *
 !/.gitignore
 !/README.md
+!/LICENSE
 !/SKILL.md
 !/scripts/
 !/scripts/narrate.py

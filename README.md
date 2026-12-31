@@ -13,7 +13,7 @@ Download and unpack the full repository. Review the scripts. From its root, run 
 ```sh
 skills="${HERMES_HOME:-$HOME/.hermes}/skills"
 dest="$skills/apple-news-to-podcast"
-mkdir -p "$skills" && mkdir "$dest" && cp -R SKILL.md README.md scripts references assets templates "$dest/"
+mkdir -p "$skills" && mkdir "$dest" && cp -R SKILL.md README.md LICENSE scripts references assets templates "$dest/"
 ```
 
 Run `/reload-skills` in Hermes, then `/skill apple-news-to-podcast`. For guided capture, install [cua-driver](https://github.com/trycua/cua) and grant Accessibility and Screen Recording only if you trust it. Neither News nor the driver is required for the demo.
@@ -60,3 +60,7 @@ cp -n templates/feed.example.json "$D/feed.json"
 The demo uses a deliberately non-routable domain. For real use edit your private JSON: set `base` to the HTTPS directory where the MP3s will live, list every episode newest first, use a stable unique `id`, `published_unix` in seconds, and audio paths relative to the JSON file. Build each revision into a fresh directory. Only `feed.xml` and screened MP3s go there. The command makes no network requests. Hosting, authentication and authorization to distribute the content are your responsibility. **A URL alone does not provide privacy.**
 
 See [the skill](SKILL.md) for capture and [operations](references/operations.md) for recovery and remote checks. Keep articles, private feed URLs, voices and outputs out of issues, commits and screenshots.
+
+## License
+
+The skill and its code are available under the [MIT License](LICENSE). Model weights, third-party software, articles and voice recordings remain subject to their own terms. This license does not grant rights to narrate or redistribute third-party material.

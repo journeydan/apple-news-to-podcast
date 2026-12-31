@@ -2,6 +2,7 @@
 name: apple-news-to-podcast
 description: Use when turning Apple News articles into podcast audio.
 version: 1.0.0
+license: MIT
 platforms: [macos]
 metadata:
   hermes:
