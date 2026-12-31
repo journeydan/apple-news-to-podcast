@@ -1,0 +1,11 @@
+**
+!scripts/
+scripts/*
+!scripts/library.html
+!scripts/library.py
+!scripts/listen.py
+!scripts/editions.py
+!scripts/newsarchive.py
+!scripts/capture.py
+!scripts/narrate.py
+!scripts/episode.py

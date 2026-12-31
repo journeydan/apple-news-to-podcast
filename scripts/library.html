@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Reading room</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper:#faf8f1; --surface:#fffef9; --ink:#212c28; --quiet:#59635e; --line:#d6d8cf;
+  --accent:#155f50; --wash:#e4efe6; --rust:#93441e; --mark:#ffebbb;
+  --serif: Charter, 'Iowan Old Style', Georgia, serif;
+}
+:root.dark {
+  color-scheme:dark;
+  --paper:#161e1c; --surface:#1f2926; --ink:#f3ede0; --quiet:#b3c1b9; --line:#3e4b46;
+  --accent:#91dbc3; --wash:#293f37; --rust:#ffb289; --mark:#514125;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 system-ui,sans-serif; overflow-wrap:anywhere}
+button,input,select,a {font:inherit; color:inherit; accent-color:var(--accent)}
+button,select,a {cursor:pointer; touch-action:manipulation}
+button,input,select {border:1px solid var(--line); background:var(--surface); border-radius:.65rem; padding:.55rem .85rem; min-height:44px}
+button,select,a {font-size:.91rem; font-weight:550}
+a {color:var(--accent); text-underline-offset:.22em; padding:.65rem 0}
+button:hover,button[aria-pressed=true],select:hover {background:var(--wash); color:var(--accent)}
+:focus-visible {outline:3px solid var(--rust); outline-offset:3px}
+button:disabled {opacity:.6; cursor:wait}
+svg {width:1.35em; height:1.35em; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none}
+.row {display:flex; align-items:center; flex-wrap:wrap; gap:.75rem}
+.wrap {width:min(62rem,90%); margin-inline:auto}
+header {border-bottom:1px solid var(--line); background:var(--paper); position:sticky; top:0; z-index:2}
+header .wrap {min-height:4.5rem; gap:.5rem; padding:.5rem 0}
+#brand {font: bold 1.35rem var(--serif); letter-spacing:-.035em}
+#brand svg {color:var(--accent)}
+#sync {margin-left:auto; color:var(--quiet); font-size:.8rem}
+#theme {padding:.6rem; width:44px; display:grid; place-items:center; border-radius:50%}
+#notice {background:var(--mark); padding:.6rem 5%; justify-content:center; font-size:.9rem}
+h1,h2 {font-family:var(--serif); text-wrap:balance; line-height:1.12; letter-spacing:-.035em}
+h1 {font-size:clamp(2.3rem,5vw,3.8rem); margin:.8rem 0 1.5rem}
+h1:focus {outline:none}
+main {padding:clamp(2rem,6vw,4.5rem) 0 6rem}
+.label {color:var(--rust); text-transform:uppercase; font-weight:700; letter-spacing:.12em; font-size:.75rem}
+form {margin-block:2rem 1.6rem}
+form label {position:relative; flex:1 1 16rem}
+form svg {position:absolute; top:50%; transform:translateY(-50%); left:.9rem; color:var(--quiet)}
+input {padding-left:2.8rem; width:100%; min-width:0}
+form button {background:var(--accent); color:var(--paper); border-color:transparent; padding-inline:1.4rem}
+#count,.detail,#hint {font-size:.9rem; color:var(--quiet)}
+#count {min-height:1.5em; margin-bottom:.6rem}
+ul {list-style:none; padding:0; margin:0; border-top:2px solid var(--ink)}
+li {border-bottom:1px solid var(--line)}
+.story {display:grid; text-align:left; width:100%; grid-template-columns:1fr auto; gap:.55rem 1rem; padding:1.5rem .45rem; border:0; border-radius:0; background:none; font-weight:400}
+.story .title {font: bold clamp(1.4rem,3vw,1.85rem)/1.18 var(--serif); letter-spacing:-.025em}
+.story .status {grid-area:1/2/4/3; align-self:center; justify-content:end; font-size:.8rem; color:var(--accent); font-weight:600}
+#reader {width:min(42rem,89%); margin:auto; padding-bottom:36vh}
+#deck {font:1.4rem/1.45 var(--serif); color:var(--quiet)}
+#downloads {border-block:1px solid var(--line); margin:1.6rem 0; column-gap:1.5rem}
+#body {font:clamp(1.15rem,2.1vw,1.35rem)/1.72 var(--serif)}
+#body > * {margin:1.1em 0; white-space:pre-wrap; border-radius:.2rem; scroll-margin-top:7rem}
+#body h2 {margin-top:2em; font-size:1.55em}
+#body blockquote {font-style:italic; padding-left:1em; border-left:3px solid var(--rust)}
+#body button {display:block; text-align:inherit; font:inherit; letter-spacing:inherit; white-space:inherit; padding:0; border:none; border-radius:0; background:none; width:100%}
+#body > :hover {color:var(--accent)}
+#body .active {background:var(--mark); box-shadow:0 0 0 .35rem var(--mark),-.55rem 0 0 .35rem var(--rust)}
+footer {position:fixed; inset:auto 0 0; z-index:1; padding:.65rem 5% max(.65rem,env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--line)}
+footer .row {max-width:46rem; margin:auto; flex-wrap:nowrap}
+audio {width:100%; min-width:0; flex:1; height:48px}
+#follow {white-space:nowrap}
+@media(max-width:38rem) {
+  .story {display:flex; flex-direction:column; padding:1.25rem 0}
+  .story .status {align-self:start; justify-content:start}
+  form label {flex-basis:100%}
+  form select {flex:1}
+  footer .row {flex-direction:column; gap:.25rem}
+  audio {flex:none}
+  #follow {width:100%}
+  #sync {max-width:7rem}
+}
+@media(max-height:30rem) {header {position:static} footer {position:sticky; bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="row" id="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Reading room</div>
+    <button id="back" hidden>← Library</button>
+    <span id="sync" role="status"></span>
+    <button id="theme" aria-label="Dark mode" title="Dark mode"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 8 8 0 0 0 20.8 14Z"/></svg></button>
+  </div>
+  <div id="notice" class="row" hidden>
+    <span id="message" role="alert"></span>
+    <button id="remote">Use saved place</button><button id="local">Keep my place</button>
+    <button id="retry">Retry save</button><button id="discard">Leave without saving</button>
+  </div>
+</header>
+<main id="shelf" class="wrap">
+  <div class="label">Personal archive</div>
+  <h1>Library</h1>
+  <form class="row" role="search">
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="Search library" placeholder="Search your articles…"></label>
+    <select id="mode" aria-label="Search mode"><option value="text">Full text</option><option value="semantic">Semantic</option></select>
+    <button>Search</button>
+  </form>
+  <div id="count" role="status"></div>
+  <ul id="results" aria-label="Articles"></ul>
+  <p><button id="again" hidden>Try again</button> <button id="clear" hidden>Clear search</button></p>
+</main>
+<main id="reader" hidden>
+  <div id="source" class="label"></div>
+  <h1 id="headline" tabindex="-1"></h1>
+  <p id="deck"></p>
+  <div id="byline" class="detail"></div>
+  <div id="downloads" class="row"><a id="markdown" download>↓ Markdown</a><a id="epub" download>↓ EPUB</a></div>
+  <p id="hint"></p>
+  <article id="body" aria-labelledby="headline"></article>
+</main>
+<footer hidden><div class="row"><audio controls preload="metadata" aria-label="Article narration"></audio><button id="follow" aria-pressed="true">Follow audio</button></div></footer>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const audio = $('audio');
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+let theme;
+try { theme = localStorage.getItem('room-theme'); } catch {}
+function applyTheme() {
+  const dark = theme ? theme === 'dark' : systemTheme.matches;
+  document.documentElement.classList.toggle('dark', dark);
+  $('#theme').setAttribute('aria-pressed', dark);
+}
+$('#theme').onclick = () => {
+  theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+  try { localStorage.setItem('room-theme', theme); } catch {}
+  applyTheme();
+};
+systemTheme.addEventListener('change', applyTheme);
+applyTheme();
+
+function join(...parts) { return parts.filter(Boolean).join('  ·  '); }
+function details(item) {
+  return join(item.author, item.date, item.words && `${item.words.toLocaleString()} words`);
+}
+function span(name, text) {
+  const node = document.createElement('span');
+  node.className = name;
+  node.textContent = text;
+  return node;
+}
+function status(item) {
+  const p = item.progress;
+  return join((p?.block || p?.seconds) && 'In progress', item.audio && 'Audio', item.reviewed ? 'Reviewed' : 'Unreviewed');
+}
+async function get(url, signal) {
+  const response = await fetch(url, {signal, cache:'no-store', redirect:'error'});
+  if (!response.ok) throw Error(response.status);
+  return response.json();
+}
+let request, searchTimer, current;
+async function browse() {
+  clearTimeout(searchTimer);
+  request?.abort();
+  request = new AbortController();
+  const {signal} = request;
+  const q = $('#query').value.trim();
+  const mode = q ? $('#mode').value : 'text';
+  $('#clear').hidden = !q;
+  $('#again').hidden = true;
+  $('#count').textContent = 'Loading…';
+  $('#results').replaceChildren();
+  try {
+    const items = await get('/api/library?' + new URLSearchParams({q,mode}), signal);
+    if (signal.aborted) return;
+    const rows = document.createDocumentFragment();
+    for (const item of items) {
+      if (!/^[a-f\d]{64}-r\d{6}$/i.test(item.key)) throw Error('Invalid key');
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.className = 'story';
+      button.append(span('label', item.publication || 'Article'), span('title', item.title || 'Untitled'),
+        span('detail', details(item)), span('status row', status(item)));
+      button.onclick = () => openStory(item, button);
+      li.append(button);
+      rows.append(li);
+    }
+    $('#results').append(rows);
+    $('#count').textContent = items.length ? `${items.length} article${items.length === 1 ? '' : 's'}` :
+      q ? 'No matches. Try another search.' : 'Your library is empty.';
+  } catch {
+    if (signal.aborted) return;
+    $('#count').textContent = mode === 'semantic' ? 'Semantic search unavailable. Try full text.' : 'Could not load the library.';
+    $('#again').hidden = false;
+  }
+}
+$('form').onsubmit = event => { event.preventDefault(); browse(); };
+$('#mode').onchange = $('#again').onclick = browse;
+$('#query').oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(browse, 350);
+};
+$('#clear').onclick = () => { $('#query').value = ''; $('#query').focus(); browse(); };
+
+// Only one progress write per open article may be in flight. Further edits
+// are coalesced, then sent with the version acknowledged by that write.
+function touched(s, block, seconds, delay = 800) {
+  if (s.leaving || (s.place.block === block && s.place.seconds === seconds)) return;
+  s.place = {block, seconds};
+  s.dirty = true;
+  if (s.conflict || s.failed) return;
+  clearTimeout(s.timer);
+  s.timer = setTimeout(() => save(s), delay);
+}
+function notice(s) {
+  $('#notice').hidden = !s.conflict && !s.failed;
+  $('#remote').hidden = $('#local').hidden = !s.conflict;
+  $('#retry').hidden = !s.failed;
+  $('#discard').hidden = !s.failed;
+  $('#message').textContent = s.conflict ? 'Your place changed on another device.' : s.failed ? 'Progress not saved.' : '';
+}
+async function save(s) {
+  if (s.saving) return s.saving;
+  if (!s.dirty || s.conflict || s.failed || s !== current) return;
+  clearTimeout(s.timer);
+  s.dirty = false;
+  const payload = {...s.place, version:s.version};
+  $('#sync').textContent = 'Saving…';
+  s.saving = (async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch('/api/progress/' + s.item.key, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload),
+        keepalive:true, redirect:'error', signal:controller.signal
+      });
+      if (!response.ok && response.status !== 409) throw Error(response.status);
+      const data = await response.json();
+      const p = data.progress ?? data.current ?? data;
+      if (!Number.isInteger(p.version)) throw Error('Missing version');
+      s.item.progress = p;
+      if (response.status === 409) {
+        s.conflict = p;
+        s.dirty = true;
+        audio.pause();
+        $('#sync').textContent = 'Sync paused';
+      } else {
+        s.version = p.version;
+        $('#sync').textContent = 'Saved';
+      }
+    } catch {
+      s.dirty = s.failed = true;
+      $('#sync').textContent = 'Not saved';
+    } finally {
+      clearTimeout(timeout);
+      s.saving = null;
+      notice(s);
+    }
+  })();
+  await s.saving;
+  if (s.dirty && !s.failed && !s.conflict) return save(s);
+}
+$('#retry').onclick = () => { current.failed = false; notice(current); save(current); };
+$('#remote').onclick = () => {
+  const s = current;
+  audio.pause();
+  clearTimeout(s.timer);
+  s.dirty = false;
+  restore(s, s.conflict);
+  s.conflict = null;
+  notice(s);
+  $('#sync').textContent = 'Restored';
+};
+$('#local').onclick = () => {
+  current.version = current.conflict.version;
+  current.conflict = null;
+  notice(current);
+  save(current);
+};
+
+function highlight(s, id, reveal = false) {
+  const node = s.nodes.get(id);
+  if (s.active !== node) {
+    s.active?.classList.remove('active');
+    s.active?.firstElementChild.removeAttribute('aria-current');
+    node?.classList.add('active');
+    node?.firstElementChild.setAttribute('aria-current','true');
+    s.active = node;
+  }
+  if (reveal && node) {
+    const rect = node.getBoundingClientRect();
+    const bottom = innerHeight - $('footer').offsetHeight;
+    if (rect.top < $('header').offsetHeight + 12 || rect.bottom > bottom - 16) {
+      node.scrollIntoView({block:rect.height > bottom / 2 ? 'start' : 'center'});
+    }
+  }
+}
+function seek(s, seconds) {
+  if (!s.item.audio || s.audioError) return;
+  if (!audio.readyState) { s.pending = seconds; return; }
+  s.pending = null;
+  if (audio.currentTime !== seconds) audio.currentTime = seconds;
+}
+function restore(s, progress) {
+  s.manual = false;
+  s.version = progress.version;
+  s.place = {block:progress.block || '', seconds:progress.seconds || 0};
+  highlight(s, s.place.block, true);
+  if (!s.place.block) scrollTo(0,0);
+  seek(s, s.place.seconds);
+}
+function choose(s, id) {
+  const time = s.starts.get(id);
+  highlight(s,id);
+  if (time != null && !s.audioError) seek(s,time);
+  touched(s,id,time ?? s.place.seconds);
+}
+function setFollow(on) {
+  $('#follow').setAttribute('aria-pressed',on);
+  $('#follow').textContent = on ? 'Following audio' : 'Follow audio';
+}
+$('#follow').onclick = () => {
+  const on = $('#follow').getAttribute('aria-pressed') !== 'true';
+  setFollow(on);
+  if (on) highlight(current,current.place.block,true);
+};
+function track(s) {
+  if (!s?.item.audio || s.audioError || s.pending != null || !audio.readyState || audio.seeking) return;
+  const seconds = audio.currentTime;
+  const timing = s.timings.find(t => seconds >= t.start && seconds < t.end);
+  if (timing && s.active !== s.nodes.get(timing.id)) {
+    highlight(s,timing.id,$('#follow').getAttribute('aria-pressed') === 'true');
+  }
+  touched(s,timing?.id ?? s.place.block,seconds);
+  if (performance.now() - s.lastCheckpoint > 8000) {
+    s.lastCheckpoint = performance.now();
+    save(s);
+  }
+}
+audio.onloadedmetadata = () => { if (current?.pending != null) seek(current,current.pending); };
+audio.ontimeupdate = () => { if (!audio.paused) track(current); };
+audio.onseeked = () => {
+  // Restoring the player is not an edit, even if the block is untimed.
+  if (current?.place && Math.abs(audio.currentTime - current.place.seconds) > .001) track(current);
+};
+audio.onpause = audio.onended = () => {
+  if (current?.item.audio) { track(current); save(current); }
+};
+audio.onerror = () => {
+  if (!current?.item.audio || !audio.error) return;
+  current.audioError = true;
+  $('footer').hidden = true;
+  $('#hint').textContent = 'Audio unavailable. Select a passage to save your place.';
+};
+
+// Only manual scrolling moves a reading bookmark; restoring or following
+// narration must not cause a write merely by scrolling the page.
+function manualScroll() {
+  if (!current?.nodes) return;
+  current.manual = true;
+  if (!audio.paused) setFollow(false);
+}
+addEventListener('wheel', manualScroll, {passive:true});
+addEventListener('touchmove', manualScroll, {passive:true});
+addEventListener('keydown', event => {
+  if (['ArrowUp','ArrowDown','PageDown','PageUp','Home','End',' '].includes(event.key) && event.target !== audio) manualScroll();
+});
+addEventListener('scroll', () => {
+  const s = current;
+  if (!s?.manual || !audio.paused) return;
+  clearTimeout(s.scrollTimer);
+  s.scrollTimer = setTimeout(() => {
+    if (s !== current || !audio.paused || !s.manual) return;
+    s.manual = false;
+    const line = $('header').offsetHeight + 52;
+    let id = '';
+    for (const [key,node] of s.nodes) {
+      if (node.getBoundingClientRect().top > line) break;
+      id = key;
+    }
+    if (id && id !== s.place.block) choose(s,id);
+  }, 400);
+});
+audio.onplay = () => { if (current) current.manual = false; };
+function flush() { if (current?.place) save(current); }
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+async function openStory(item, button) {
+  clearTimeout(searchTimer);
+  request.abort();
+  request = new AbortController();
+  const s = current = {item, button, y:scrollY, lastCheckpoint:performance.now()};
+  $('#shelf').hidden = $('#brand').hidden = true;
+  $('#back').hidden = false;
+  $('#back').focus();
+  $('#sync').textContent = 'Loading…';
+  scrollTo(0,0);
+  try {
+    const data = await get('/api/article/' + item.key, request.signal);
+    if (current !== s) return;
+    const meta = {...item, ...data.metadata};
+    $('#headline').textContent = meta.title || 'Untitled';
+    document.title = $('#headline').textContent + ' — Reading room';
+    $('#source').textContent = meta.publication || 'Article';
+    $('#deck').textContent = meta.deck || '';
+    $('#byline').textContent = join(details(meta),item.reviewed ? 'Reviewed' : 'Unreviewed');
+    $('#markdown').href = `/download/${item.key}/article.md`;
+    $('#epub').href = `/download/${item.key}/book.epub`;
+    s.timings = item.audio ? data.timings || [] : [];
+    s.starts = new Map(s.timings.map(t => [t.id,t.start]));
+    s.nodes = new Map();
+    const content = document.createDocumentFragment();
+    for (const block of data.blocks) {
+      const node = document.createElement(block.type === 'heading' ? 'h2' : block.type === 'quote' ? 'blockquote' : 'p');
+      const action = document.createElement('button');
+      action.textContent = block.text;
+      action.title = s.starts.has(block.id) ? 'Seek to this passage' : 'Save this place';
+      action.onclick = () => { s.manual = false; choose(s,block.id); };
+      node.append(action);
+      s.nodes.set(block.id,node);
+      content.append(node);
+    }
+    $('#body').replaceChildren(content);
+    $('#hint').textContent = s.timings.length ? 'Select a passage to move the audio to it.' : 'Select a passage to save your place.';
+    $('#reader').hidden = false;
+    $('#headline').focus({preventScroll:true});
+    $('#sync').textContent = '';
+    if (item.audio) {
+      setFollow(true);
+      $('#follow').hidden = !s.timings.length;
+      $('footer').hidden = false;
+      audio.src = '/audio/' + item.key;
+    }
+    item.progress = data.progress ?? item.progress ?? {version:0};
+    restore(s,item.progress);
+  } catch {
+    if (current === s) $('#sync').textContent = 'Could not open article';
+  }
+}
+async function closeStory(discard = false) {
+  const s = current;
+  if (!s || s.leaving) return;
+  request.abort();
+  clearTimeout(s.scrollTimer);
+  if (!audio.paused) { audio.pause(); track(s); }
+  s.leaving = true;
+  $('#back').disabled = true;
+  if (!discard) {
+    do { await save(s); } while (s.dirty && !s.failed && !s.conflict);
+  }
+  $('#back').disabled = false;
+  if (!discard && (s.failed || s.conflict)) { s.leaving = false; return; }
+  clearTimeout(s.timer);
+  current = null;
+  audio.removeAttribute('src');
+  audio.load();
+  $('#reader').hidden = $('#back').hidden = $('footer').hidden = $('#notice').hidden = true;
+  $('#sync').textContent = '';
+  $('#body').replaceChildren();
+  $('#shelf').hidden = $('#brand').hidden = false;
+  document.title = 'Reading room';
+  s.button.querySelector('.status').textContent = status(s.item);
+  scrollTo(0,s.y);
+  s.button.focus({preventScroll:true});
+}
+$('#back').onclick = () => closeStory();
+$('#discard').onclick = () => closeStory(true);
+browse();
+</script>
+</body>
+</html>
